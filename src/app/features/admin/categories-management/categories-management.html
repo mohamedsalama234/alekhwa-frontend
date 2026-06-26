@@ -1,0 +1,107 @@
+<div class="management-page">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-success mb-0">إدارة الفئات</h3>
+    <button class="btn btn-success" (click)="openAddForm()">
+      <i class="bi bi-plus-circle me-1"></i> إضافة فئة جديدة
+    </button>
+  </div>
+
+  <!-- ===== رسالة نجاح/خطأ عامة ===== -->
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- ===== Loading ===== -->
+  <div class="text-center py-5" *ngIf="isLoading">
+    <div class="spinner-border text-success"></div>
+  </div>
+
+  <!-- ===== الجدول ===== -->
+  <div class="table-responsive" *ngIf="!isLoading">
+    <table class="table table-hover bg-white shadow-sm rounded">
+      <thead class="table-success">
+        <tr>
+          <th>#</th>
+          <th>اسم الفئة</th>
+          <th>الوصف</th>
+          <th>عدد المنتجات</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let category of categories; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td class="fw-semibold">{{ category.name }}</td>
+          <td class="text-muted">{{ category.description || '—' }}</td>
+          <td>
+            <span class="badge bg-secondary">{{ category.productsCount }}</span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="openEditForm(category)">
+              <i class="bi bi-pencil-square"></i> تعديل
+            </button>
+            <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(category)">
+              <i class="bi bi-trash"></i> حذف
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="categories.length === 0">
+          <td colspan="5" class="text-center text-muted py-4">لا توجد فئات حالياً</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== Modal: إضافة / تعديل ===== -->
+  <div class="modal-backdrop-custom" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+      <h5 class="fw-bold mb-3">{{ isEditMode ? 'تعديل الفئة' : 'إضافة فئة جديدة' }}</h5>
+
+      <form (ngSubmit)="onSubmit()" #categoryForm="ngForm">
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">اسم الفئة</label>
+          <input
+          title="اسم الفئة لازم يكون حرفين على الأقل"
+            type="text"
+            class="form-control"
+            [(ngModel)]="formData.name"
+            name="name"
+            required
+            minlength="2"
+            #nameInput="ngModel">
+
+          <div class="text-danger small mt-1" *ngIf="nameInput.invalid && nameInput.touched">
+            اسم الفئة لازم يكون حرفين على الأقل
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">الوصف (اختياري)</label>
+          <textarea
+          title="الوصف لازم يكون 10 أحرف على الأقل"
+            class="form-control"
+            rows="3"
+            [(ngModel)]="formData.description"
+            name="description"></textarea>
+        </div>
+
+        <div class="alert alert-danger py-2" *ngIf="formError">{{ formError }}</div>
+
+        <div class="d-flex gap-2 justify-content-end">
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">إلغاء</button>
+          <button type="submit" class="btn btn-success" [disabled]="categoryForm.invalid || isSaving">
+            <span *ngIf="!isSaving">{{ isEditMode ? 'حفظ التعديلات' : 'إضافة' }}</span>
+            <span *ngIf="isSaving">
+              <span class="spinner-border spinner-border-sm me-1"></span> جاري الحفظ...
+            </span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

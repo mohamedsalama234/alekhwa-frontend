@@ -1,0 +1,242 @@
+<div class="management-page">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-success mb-0">إدارة المنتجات</h3>
+    <button class="btn btn-success" (click)="openAddForm()">
+      <i class="bi bi-plus-circle me-1"></i> إضافة منتج جديد
+    </button>
+  </div>
+
+  <!-- رسائل -->
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Loading -->
+  <div class="text-center py-5" *ngIf="isLoading">
+    <div class="spinner-border text-success"></div>
+  </div>
+
+  <!-- الجدول -->
+  <div class="table-responsive" *ngIf="!isLoading">
+    <table class="table table-hover bg-white shadow-sm rounded">
+      <thead class="table-success">
+        <tr>
+          <th>#</th>
+          <th>صورة</th>
+          <th>اسم المنتج</th>
+          <th>الفئة</th>
+          <th>السعر</th>
+          <th>الحالة</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>
+            <img
+              *ngIf="product.imageUrl"
+              [src]="product.imageUrl"
+              class="product-thumb"
+              alt="product.name">
+            <span *ngIf="!product.imageUrl" class="no-image">لا صورة</span>
+          </td>
+          <td class="fw-semibold">{{ product.name }}</td>
+          <td>
+            <span class="badge bg-success">{{ product.categoryName }}</span>
+          </td>
+          <td>{{ product.price ? (product.price + ' جنيه') : 'حسب الطلب' }}</td>
+          <td>
+            <span class="badge"
+              [ngClass]="product.isAvailable ? 'bg-success' : 'bg-secondary'">
+              {{ product.isAvailable ? 'متاح' : 'مخفي' }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <button
+                class="btn btn-sm btn-outline-primary"
+                (click)="openEditForm(product)"
+                title="تعديل">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button
+                class="btn btn-sm"
+                [ngClass]="product.isAvailable ? 'btn-outline-warning' : 'btn-outline-success'"
+                (click)="toggleAvailability(product)"
+                [title]="product.isAvailable ? 'إخفاء' : 'إظهار'">m
+                <i class="bi" [ngClass]="product.isAvailable ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+              <button
+                class="btn btn-sm btn-outline-danger"
+                (click)="confirmDelete(product)"
+                title="حذف">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="products.length === 0">
+          <td colspan="7" class="text-center text-muted py-4">
+            لا توجد منتجات حالياً
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== Modal: إضافة / تعديل ===== -->
+  <div class="modal-backdrop-custom" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+      <h5 class="fw-bold mb-3">
+        {{ isEditMode ? 'تعديل المنتج' : 'إضافة منتج جديد' }}
+      </h5>
+
+      <form (ngSubmit)="onSubmit()" #productForm="ngForm">
+
+        <!-- اسم المنتج -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">اسم المنتج</label>
+          <input
+            title="اسم المنتج"
+            type="text"
+            class="form-control"
+            [(ngModel)]="formData.name"
+            name="name"
+            required
+            minlength="2"
+            #nameInput="ngModel">
+          <div class="text-danger small mt-1"
+            *ngIf="nameInput.invalid && nameInput.touched">
+            اسم المنتج لازم يكون حرفين على الأقل
+          </div>
+        </div>
+
+        <!-- الفئة -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">الفئة</label>
+          <select
+            title="الفئة"
+            class="form-select"
+            [(ngModel)]="formData.categoryId"
+            name="categoryId"
+            required
+            #categoryInput="ngModel">
+            <option [ngValue]="0" disabled>اختر فئة...</option>
+            <option *ngFor="let cat of categories" [ngValue]="cat.id">
+              {{ cat.name }}
+            </option>
+          </select>
+          <div class="text-danger small mt-1"
+            *ngIf="categoryInput.invalid && categoryInput.touched">
+            الفئة مطلوبة
+          </div>
+        </div>
+
+        <!-- الوصف -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">الوصف (اختياري)</label>
+          <textarea
+            title="الوصف"
+            class="form-control"
+            rows="2"
+            [(ngModel)]="formData.description"
+            name="description"></textarea>
+        </div>
+
+        <!-- ===== الصورة ===== -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">صورة المنتج</label>
+
+          <!-- مفيش صورة: اختار ملف -->
+          <div *ngIf="!formData.imageUrl && !isUploading">
+            <label class="upload-area" for="imageUpload">
+              <i class="bi bi-cloud-upload fs-2 text-success"></i>
+              <p class="mb-0 mt-2 text-muted">اضغط لاختيار صورة</p>
+              <small class="text-muted">jpg, png, webp - أقل من 5MB</small>
+            </label>
+            <input
+              type="file"
+              id="imageUpload"
+              class="d-none"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onFileSelected($event)">
+          </div>
+
+          <!-- أثناء الرفع -->
+          <div *ngIf="isUploading" class="upload-loading">
+            <div class="spinner-border spinner-border-sm text-success me-2"></div>
+            <span class="text-muted">جاري رفع الصورة...</span>
+          </div>
+
+          <!-- معاينة الصورة بعد الرفع -->
+          <div *ngIf="formData.imageUrl && !isUploading"
+            class="image-preview-wrapper">
+            <img [src]="formData.imageUrl"
+              class="img-preview"
+              alt="معاينة الصورة">
+            <button
+              type="button"
+              class="btn btn-sm btn-danger remove-img-btn"
+              (click)="removeImage()">
+              <i class="bi bi-x-lg"></i> تغيير الصورة
+            </button>
+          </div>
+        </div>
+
+        <!-- السعر -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">السعر (اختياري)</label>
+          <input
+            type="number"
+            class="form-control"
+            [(ngModel)]="formData.price"
+            name="price"
+            min="0"
+            placeholder="اتركه فاضي لو السعر حسب الطلب">
+        </div>
+
+        <!-- متاح -->
+        <div class="mb-3 form-check">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            [(ngModel)]="formData.isAvailable"
+            name="isAvailable"
+            id="isAvailable">
+          <label class="form-check-label fw-semibold" for="isAvailable">
+            متاح للعرض على الموقع
+          </label>
+        </div>
+
+        <!-- خطأ الفورم -->
+        <div class="alert alert-danger py-2" *ngIf="formError">
+          {{ formError }}
+        </div>
+
+        <!-- أزرار -->
+        <div class="d-flex gap-2 justify-content-end">
+          <button type="button" class="btn btn-secondary"
+            (click)="closeForm()">إلغاء</button>
+          <button
+            type="submit"
+            class="btn btn-success"
+            [disabled]="productForm.invalid || isSaving || isUploading">
+            <span *ngIf="!isSaving">
+              {{ isEditMode ? 'حفظ التعديلات' : 'إضافة' }}
+            </span>
+            <span *ngIf="isSaving">
+              <span class="spinner-border spinner-border-sm me-1"></span>
+              جاري الحفظ...
+            </span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,60 @@
+<div class="login-page d-flex align-items-center justify-content-center">
+  <div class="login-card shadow-lg">
+
+    <div class="text-center mb-4">
+      <img src="/assets/images/logo.png" alt="شركة الإخوة" class="login-logo mb-2">
+      <p class="text-muted">تسجيل الدخول لوحة التحكم</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">البريد الإلكتروني</label>
+        <input
+          type="email"
+          class="form-control"
+          [(ngModel)]="email"
+          name="email"
+          required
+          #emailInput="ngModel"
+          placeholder="admin@alekhwa.com">
+
+        <div class="text-danger small mt-1" *ngIf="emailInput.invalid && emailInput.touched">
+          البريد الإلكتروني مطلوب
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">كلمة المرور</label>
+        <input
+          type="password"
+          class="form-control"
+          [(ngModel)]="password"
+          name="password"
+          required
+          #passwordInput="ngModel"
+          placeholder="••••••••">
+
+        <div class="text-danger small mt-1" *ngIf="passwordInput.invalid && passwordInput.touched">
+          كلمة المرور مطلوبة
+        </div>
+      </div>
+
+      <div class="alert alert-danger py-2" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-success w-100 py-2 fw-semibold"
+        [disabled]="loginForm.invalid || isLoading">
+        <span *ngIf="!isLoading">دخول</span>
+        <span *ngIf="isLoading">
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          جاري الدخول...
+        </span>
+      </button>
+
+    </form>
+  </div>
+</div>

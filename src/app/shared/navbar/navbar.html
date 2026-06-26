@@ -1,0 +1,38 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
+  <div class="container">
+
+    <a class="navbar-brand fw-bold pointer" (click)="scrollTo('home')">
+      <img src="assets/images/logo.png" alt="شركة الإخوة" class="navbar-logo">
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      c<span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto gap-2">
+        <li class="nav-item">
+          <a class="nav-link pointer" (click)="scrollTo('home')">
+            الرئيسية
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link pointer" (click)="scrollTo('about')">
+            من نحن
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link pointer" (click)="scrollTo('products')">
+            منتجاتنا
+          </a>
+        </li>
+        <li class="nav-item">
+      <a class="nav-link pointer"  (click)="scrollTo('contact')">
+        تواصل معنا
+      </a>
+    </li>
+      </ul>
+    </div>
+
+  </div>
+</nav>

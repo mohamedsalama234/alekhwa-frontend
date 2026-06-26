@@ -1,0 +1,103 @@
+.dashboard-wrapper {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f0f2f5;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, #2E7D32 0%, #1B5E20 100%);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar-header {
+  padding: 0 20px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  margin-bottom: 15px;
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex: 1;
+}
+
+.sidebar-menu li {
+  padding: 14px 20px;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+  font-weight: 500;
+}
+
+.sidebar-menu li:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-menu li.active {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-right: 4px solid white;
+}
+
+.logout-btn {
+  margin: 0 20px;
+}
+
+/* ===== Main Content ===== */
+.dashboard-content {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+/* ===== Responsive: على الموبايل الـ Sidebar يتحول لشريط فوق ===== */
+@media (max-width: 768px) {
+  .dashboard-wrapper {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px;
+  }
+
+  .sidebar-header {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding: 0 10px;
+  }
+
+  .sidebar-menu {
+    display: flex;
+    flex: 1;
+  }
+
+  .sidebar-menu li {
+    padding: 10px 15px;
+  }
+
+  .sidebar-menu li.active {
+    border-right: none;
+    border-bottom: 3px solid white;
+  }
+
+  .logout-btn {
+    margin: 0 10px;
+    width: auto;
+  }
+}
+.sidebar-footer {
+  padding: 0 20px 20px;
+  margin-top: auto;
+}

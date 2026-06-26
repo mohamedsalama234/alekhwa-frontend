@@ -1,0 +1,133 @@
+<!-- ===== Section 1: Hero ===== -->
+<section id="home" class="hero-section d-flex align-items-center justify-content-center text-center text-white">
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <img src="assets/images/logo.png" alt="شركة الإخوة" class="hero-logo mb-3">
+    <h1 class="display-4 fw-bold">شركة الإخوة لتوريد الخضار والفواكه</h1>
+    <p class="fs-5 mt-3">من المزرعة إلى مطبخك.. جودة نلتزم بها، وطازج نضمنه</p>
+    <a href="#products" class="btn btn-success btn-lg mt-4">تصفح منتجاتنا</a>
+  </div>
+</section>
+
+<!-- ===== Section 2: About Us ===== -->
+<section id="about" class="py-5 about-section fade-in-section">
+  <div class="container">
+    <h2 class="text-center fw-bold text-success mb-4">من نحن</h2>
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <p class="fs-5">
+          تأسست شركة الإخوة لتكون الشريك الاستراتيجي الأول والموثوق لكبرى المطاعم، الفنادق، والمحلات التجارية.
+          نحن متخصصون في توريد أجود أنواع الخضار والفواكه الطازجة، بالإضافة إلى خطوط إنتاج متكاملة للمنتجات
+          التجهيزية والمجمدة وفقاً لأعلى معايير الجودة والسلامة الغذائية.
+        </p>
+      </div>
+      <div class="col-md-6">
+        <div class="card border-success shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title text-success fw-bold">رؤيتنا</h5>
+            <p class="card-text">
+              أن نكون الاختيار الأول لقطاع الـ HORECA والفنادق والمطاعم في تقديم حلول توريد ذكية،
+              سريعة، وبأسعار تنافسية تضمن استمرارية أعمال عملائنا وتميزهم.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Section 3: Products ===== -->
+<!-- ===== Section 3: Products ===== -->
+<section id="products" class="py-5 products-section fade-in-section">
+  <div class="container">
+    <h2 class="text-center fw-bold text-success mb-2">منتجاتنا</h2>
+    <p class="text-center text-muted mb-4">اختر من تشكيلتنا المتنوعة من الخضار والفواكه</p>
+
+    <!-- فلاتر الفئات -->
+    <div class="categories-filter mb-5" *ngIf="!isLoading">
+      <button
+        class="filter-btn"
+        [class.active]="selectedCategoryId === null"
+        (click)="selectCategory(null)">
+        الكل
+      </button>
+      <button
+        *ngFor="let cat of categories"
+        class="filter-btn"
+        [class.active]="selectedCategoryId === cat.id"
+        (click)="selectCategory(cat.id)">
+        {{ cat.name }}
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="text-center py-5" *ngIf="isLoading">
+      <div class="spinner-border text-success"></div>
+      <p class="text-muted mt-2">جاري تحميل المنتجات...</p>
+    </div>
+
+    <!-- المنتجات -->
+    <div class="row g-4" *ngIf="!isLoading">
+
+      <div
+        class="col-md-6 col-lg-3"
+        *ngFor="let product of filteredProducts">
+        <div class="card product-card h-100 shadow-sm">
+
+          <!-- صورة المنتج -->
+          <div class="product-img-wrapper">
+            <img
+              *ngIf="product.imageUrl"
+              [src]="product.imageUrl"
+              class="product-img"
+              alt="product.name">
+            <!-- لو مفيش صورة، خلفية بلون بديل -->
+            <div *ngIf="!product.imageUrl" class="product-img-placeholder">
+              🥦
+            </div>
+          </div>
+
+          <div class="card-body text-center">
+            <span class="category-badge">{{ product.categoryName }}</span>
+            <h5 class="card-title mt-2">{{ product.name }}</h5>
+            <p class="card-text text-muted small">{{ product.description }}</p>
+            <p class="product-price">
+              {{ product.price ? (product.price + ' جنيه') : 'حسب الطلب' }}
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- لو مفيش منتجات في الفئة دي -->
+      <div class="col-12 text-center py-4" *ngIf="filteredProducts.length === 0">
+        <p class="text-muted">لا توجد منتجات في هذه الفئة حالياً</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+<!-- ===== Section 4: Contact Us ===== -->
+<section id="contact" class="py-5 contact-section fade-in-section">
+  <div class="container text-center">
+    <h2 class="fw-bold text-success mb-3">تواصل معنا</h2>
+    <p class="fs-5 text-muted mb-4">
+      جاهزون لتلبية طلبات الفنادق والمطاعم والسوبر ماركت بأعلى جودة وأفضل أسعار
+    </p>
+
+    <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3">
+      <a href="https://wa.me/201024308053?text=مرحباً، أريد الاستفسار عن منتجاتكم"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-success btn-lg whatsapp-btn">
+        <i class="bi bi-whatsapp me-2"></i>
+        تواصل عبر واتساب
+      </a>
+
+      <a href="tel:01024308053" class="btn btn-outline-success btn-lg">
+        <i class="bi bi-telephone-fill me-2"></i>
+        01024308053
+      </a>
+    </div>
+  </div>
+</section>
